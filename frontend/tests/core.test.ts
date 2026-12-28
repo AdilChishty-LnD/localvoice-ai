@@ -2,8 +2,24 @@ import { describe, expect, it } from "vitest";
 import { concat, silence, toInt16, trimSilence, wavBlob, waveformPeaks } from "../src/services/audio";
 import { chunkText, splitToFit } from "../src/services/chunker";
 import { normalizeText } from "../src/engines/phonemize";
+import { defaultVoice, isUsable } from "../src/services/voices";
+import type { VoiceLibrary } from "../src/types";
+import library from "../public/voices/voices.json";
 
 const squash = (s: string) => s.replace(/\s+/g, "");
+
+describe("shared voices", () => {
+  it("uses the default voice, and the fallback when the default is unavailable", () => {
+    const shared = structuredClone(library) as unknown as VoiceLibrary;
+    expect(defaultVoice(shared).voice_id).toBe("sarah");
+    const sarah = shared.voices.find((v) => v.voice_id === "sarah")!;
+    for (const state of ["awaiting-reference", "disabled"] as const) {
+      sarah.availability = state;
+      expect(isUsable(sarah)).toBe(false);
+      expect(defaultVoice(shared).voice_id).toBe(shared.fallback_voice_id);
+    }
+  });
+});
 
 describe("chunkText", () => {
   const prose =

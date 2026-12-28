@@ -6,22 +6,22 @@
     {
       "voice_id": "sarah",
       "display_name": "Sarah",
-      "description": "Reserved for the department's authorised Sarah recording. It becomes selectable once the maintainer adds that recording.",
+      "description": "Clear female voice, cloned from a 12-second recording by a professional dubbing artist, with their permission. It is not the ElevenLabs Sarah.",
       "model_id": "pocket-tts",
       "model_version": "2026-04",
       "engine_voice": null,
-      "reference_audio": null,
-      "preview_audio": null,
+      "reference_audio": "sarah.wav",
+      "preview_audio": "previews/sarah.mp3",
       "language": "en",
       "voice_type": "cloned",
-      "availability": "awaiting-reference",
-      "license": null,
-      "source": null,
-      "consent": null,
+      "availability": "available",
+      "license": "Used with the speaker's permission",
+      "source": "Recorded by the speaker for this project",
+      "consent": "Written consent from the speaker dated 29 December 2026, held by the maintainer. It covers voice cloning, use by anyone with the link, and public download of the recording.",
       "external_reference": {
         "provider": "ElevenLabs",
         "voice_id": "EXAVITQu4vr4xnSDxMaL",
-        "note": "Metadata only. This ID does not give access to a model or audio."
+        "note": "Metadata only. This voice was not made from the ElevenLabs voice, and this ID does not give access to a model or audio."
       }
     },
     {

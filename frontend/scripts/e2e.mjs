@@ -1,7 +1,7 @@
 // Acceptance test in a real browser, as a new visitor. Needs Chrome installed.
 //   npm run build && npm run test:e2e              tests dist/ on a GitHub Pages look-alike
 //   npm run test:e2e -- https://you.github.io/x/   tests the live site
-// It downloads the Kokoro model (92 MB) for real; Pocket TTS (146 MB) is added with --clone.
+// It downloads both models for real: Pocket TTS (146 MB) and Kokoro (92 MB).
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -10,7 +10,6 @@ import { chromium } from "playwright-core";
 import { startServer } from "./pages-server.mjs";
 
 const args = process.argv.slice(2);
-const clone = args.includes("--clone");
 const live = args.find((a) => a.startsWith("http"));
 const server = live ? null : await startServer();
 const url = live ? live.replace(/\/?$/, "/") : server.url;
@@ -58,8 +57,14 @@ try {
   check("Multi-threading is enabled", await page.evaluate(() => crossOriginIsolated));
 
   await page.goto(`${url}#/speech`);
-  await page.getByTestId("engine-ready").waitFor({ timeout: 300_000 });
-  check("The model downloads and loads", true, (await page.getByTestId("engine-ready").innerText()).replace(/\s+/g, " "));
+  const ready = async (model) => {
+    const status = page.getByTestId("engine-ready").filter({ hasText: model });
+    await status.waitFor({ timeout: 300_000 });
+    return (await status.innerText()).replace(/\s+/g, " ");
+  };
+  check("The default voice's model downloads and loads", true, await ready("Pocket"));
+  const chosen = await page.locator("#voice").evaluate((el) => el.selectedOptions[0].textContent.trim());
+  check("Sarah is the default voice", /^Sarah(?! \(Kokoro)/.test(chosen), chosen);
 
   // Guards against text that is present but the same colour as its background.
   const lightness = await editor(page).evaluate((el) => {
@@ -69,6 +74,16 @@ try {
     return Math.min(...c.getImageData(0, 0, 1, 1).data.slice(0, 3));
   });
   check("Typed text is readable on the dark editor", lightness > 180, `darkest channel ${lightness}`);
+
+  await generate(page, "Hello, this is Sarah reading a test sentence.");
+  const sarah = await save(page, "WAV");
+  check("Sarah generates speech", sarah.length > 48000 && rms(sarah) > 0.02, `${((sarah.length - 44) / 48000).toFixed(1)} s`);
+
+  await page.goto(`${url}#/voices`);
+  await page.locator('[data-voice="kokoro-af-heart"]').getByRole("button", { name: "Use voice" }).click();
+  await page.goto(`${url}#/speech`);
+  await page.getByRole("button", { name: "Download model" }).last().click();
+  check("A built-in voice's model downloads and loads", true, await ready("Kokoro"));
 
   await generate(page, "Hello from the acceptance test. This is the second sentence.");
   const wav = await save(page, "WAV");
@@ -100,8 +115,6 @@ try {
   await page.goto(`${url}#/voices`);
   const cards = await page.locator("[data-voice]").count();
   check("Shared voices are listed", cards > 20, `${cards} voices`);
-  const library = page.locator("article").filter({ hasText: "Awaiting recording" });
-  check("An unavailable voice cannot be selected", (await library.getByRole("button").count()) === 0);
 
   // Another person: separate browser session, same site.
   const secondBrowser = await chromium.launch({ channel: "chrome", headless: true });
@@ -113,29 +126,26 @@ try {
   check("A second visitor sees the same voices and none of the first visitor's history", (await other.locator("[data-voice]").count()) === cards);
   await secondBrowser.close();
 
-  if (clone) {
-    await page.locator('[data-voice="donor-3973"]').getByRole("button", { name: "Use voice" }).click();
-    await page.goto(`${url}#/speech`);
-    await page.getByRole("button", { name: "Download model" }).last().click();
-    await page.getByTestId("engine-ready").filter({ hasText: "Pocket" }).waitFor({ timeout: 300_000 });
-    await generate(page, "This sentence uses a cloned voice.");
-    const cloned = await save(page, "WAV");
-    check("Voice cloning generates speech", cloned.length > 48000 && rms(cloned) > 0.02, `${((cloned.length - 44) / 48000).toFixed(1)} s`);
+  await page.locator('[data-voice="donor-3973"]').getByRole("button", { name: "Use voice" }).click();
+  await page.goto(`${url}#/speech`);
+  await ready("Pocket");
+  await generate(page, "This sentence uses a cloned voice.");
+  const cloned = await save(page, "WAV");
+  check("Voice cloning generates speech", cloned.length > 48000 && rms(cloned) > 0.02, `${((cloned.length - 44) / 48000).toFixed(1)} s`);
 
-    await page.goto(`${url}#/voices`);
-    await page.getByLabel("Voice name").fill("My test voice");
-    await page.getByLabel("Recording").setInputFiles({ name: "notes.wav", mimeType: "audio/wav", buffer: Buffer.from("not audio") });
-    await page.getByLabel(/This is my voice/).check();
-    await page.getByRole("button", { name: "Add private voice" }).click();
-    await page.getByText("could not be read as audio").waitFor();
-    check("An invalid upload is rejected", true);
-    await page.getByLabel("Recording").setInputFiles(fileURLToPath(new URL("../public/voices/donor-4b13.wav", import.meta.url)));
-    await page.getByRole("button", { name: "Add private voice" }).click();
-    await page.getByText("is saved and selected").waitFor();
-    await page.goto(`${url}#/speech`);
-    await generate(page, "This is my own private voice.");
-    check("A private voice can be added and used", true);
-  }
+  await page.goto(`${url}#/voices`);
+  await page.getByLabel("Voice name").fill("My test voice");
+  await page.getByLabel("Recording").setInputFiles({ name: "notes.wav", mimeType: "audio/wav", buffer: Buffer.from("not audio") });
+  await page.getByLabel(/This is my voice/).check();
+  await page.getByRole("button", { name: "Add private voice" }).click();
+  await page.getByText("could not be read as audio").waitFor();
+  check("An invalid upload is rejected", true);
+  await page.getByLabel("Recording").setInputFiles(fileURLToPath(new URL("../public/voices/donor-4b13.wav", import.meta.url)));
+  await page.getByRole("button", { name: "Add private voice" }).click();
+  await page.getByText("is saved and selected").waitFor();
+  await page.goto(`${url}#/speech`);
+  await generate(page, "This is my own private voice.");
+  check("A private voice can be added and used", true);
 
   await context.setOffline(true);
   server?.close();

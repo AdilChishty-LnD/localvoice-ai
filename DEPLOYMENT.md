@@ -27,7 +27,7 @@ If the first run fails at the deploy step, Pages was not switched on yet. Do ste
 ```sh
 cd frontend
 npm ci
-npm run test:e2e -- https://YOUR-NAME.github.io/localvoice-ai/ --clone
+npm run test:e2e -- https://adilchishty-lnd.github.io/localvoice-ai/
 ```
 
 This opens the site in Chrome as a new visitor, generates speech, downloads it, clones a voice and repeats a generation offline. Also open the link on a second device, because the test covers only one computer.
@@ -36,9 +36,9 @@ This opens the site in Chrome as a new visitor, generates speech, downloads it, 
 
 Text you can send to your department:
 
-> You can turn text into speech here: https://YOUR-NAME.github.io/localvoice-ai/
+> You can turn text into speech here: https://adilchishty-lnd.github.io/localvoice-ai/
 >
-> Open it in Chrome or Edge. The first visit downloads a 92 MB voice model, so use Wi-Fi. After that it also works offline. You need no account, and your text stays on your computer.
+> Open it in Chrome or Edge. The first visit downloads a 146 MB voice model, so use Wi-Fi. After that it also works offline. You need no account, and your text stays on your computer.
 >
 > Choose "Text to Speech", type your text, pick a voice and press Generate. You can download the result as WAV or MP3.
 
@@ -46,26 +46,15 @@ Text you can send to your department:
 
 Push any change to `main`. The workflow checks the voice library, runs the tests, builds and deploys. If a check fails, the live site stays as it was. Visitors get the new version the next time they open or reload the page.
 
-## Add the Sarah voice
+## Add or replace a cloned voice
 
-You need a recording of a speaker who has agreed to three things: being cloned, everyone with the link being able to use the voice, and the recording itself being publicly downloadable. Audio made with ElevenLabs is not a substitute. Check ElevenLabs' terms and the rights to the voice before you use any of it.
+You need a recording of a speaker who has agreed to three things: being cloned, everyone with the link being able to use the voice, and the recording itself being publicly downloadable. Get this in writing. Audio made with ElevenLabs is not a substitute: its use policy bans using its output to develop competing services.
 
-1. Prepare 10 to 20 seconds of clear speech by one person, without music or noise. Save it as a WAV under 5 MB.
-2. Put it at `frontend/public/voices/sarah.wav`.
-3. In `frontend/public/voices/voices.json`, change these fields in the `sarah` entry:
+1. Prepare 10 to 20 seconds of clear speech by one person, without music or noise. Save it as a WAV under 5 MB in `frontend/public/voices/`.
+2. In `frontend/public/voices/voices.json`, copy the `sarah` entry, give it a new `voice_id` and fill in `reference_audio`, `license`, `source` and `consent`. Remove `external_reference`.
+3. Push to `main`.
 
-   ```json
-   "description": "Cloned from an authorised recording.",
-   "reference_audio": "sarah.wav",
-   "availability": "available",
-   "license": "Used with the speaker's permission",
-   "source": "Recorded by the department",
-   "consent": "Written consent held by NAME, dated DATE"
-   ```
-
-4. Push to `main`.
-
-Sarah then becomes the default voice for everyone who has not chosen another one. The default model changes from Kokoro to Pocket TTS, which is a larger download (146 MB) and slower. To keep Kokoro as the default, set `default_voice_id` to `kokoro-af-heart`.
+`default_voice_id` sets the voice for everyone who has not chosen another one. It is `sarah`, which needs Pocket TTS (146 MB). For a smaller first download (92 MB) and faster speech, set it to `kokoro-af-heart`.
 
 `preview_audio` can stay `null`. To add a preview, generate a sentence on the site, download the MP3, save it in `frontend/public/voices/previews/` and enter its path.
 

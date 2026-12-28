@@ -20,7 +20,7 @@ Kyutai's own Pocket TTS page asks people to accept its conditions of use before 
 | --- | --- |
 | Kokoro voices | Part of the Kokoro release, Apache-2.0 |
 | Donor 3973, 4b70, 4b13, 29da | CC0. Volunteers donated these recordings for voice cloning through the [Unmute Voice Donation Project](https://unmute.sh/voice-donation). The files come from [kyutai/tts-voices](https://huggingface.co/kyutai/tts-voices), `voice-donations/*_enhanced.wav` |
-| Sarah | Not included. See [DEPLOYMENT.md](DEPLOYMENT.md#add-the-sarah-voice) |
+| Sarah | Recorded for this site by the speaker, who gave written consent on 29 December 2026 to cloning, use by anyone with the link, and public download. No open licence is granted for the recording itself |
 
 The files in `frontend/public/voices/previews/` were generated with this app.
 

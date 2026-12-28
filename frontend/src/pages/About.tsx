@@ -31,9 +31,9 @@ export function About() {
 
       <h2>About the Sarah voice</h2>
       <p>
-        The library has a place reserved for Sarah. The ElevenLabs voice ID stored with it is only a label and gives no access
-        to ElevenLabs' voice. Sarah becomes available when the maintainer adds an authorised recording. The Kokoro voice that
-        is also called Sarah is a different voice.
+        Sarah is cloned from a recording that the speaker made for this site and agreed to share. It is not ElevenLabs' Sarah
+        voice: the ElevenLabs voice ID stored with it is only a label. The Kokoro voice that is also called Sarah is a
+        different voice again.
       </p>
 
       <h2>Use it responsibly</h2>
