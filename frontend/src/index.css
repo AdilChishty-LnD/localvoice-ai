@@ -1,0 +1,71 @@
+@import "@fontsource-variable/instrument-sans";
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-canvas: #131217;
+  --color-panel: #1c1a23;
+  --color-raised: #272431;
+  --color-line: #35313f;
+  --color-ink: #f1eff6;
+  --color-soft: #aea8bd;
+  --color-violet: #a78bfa;
+  --color-blue: #60a5fa;
+  --color-good: #6ee7b7;
+  --color-warn: #fcd34d;
+  --color-bad: #fda4af;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    accent-color: var(--color-violet);
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-violet);
+    outline-offset: 2px;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply rounded-2xl border border-line bg-panel;
+  }
+  .btn {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-line bg-raised px-4 text-sm font-medium transition-colors hover:border-soft/50 disabled:cursor-not-allowed disabled:opacity-45;
+  }
+  .btn-primary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-violet px-5 text-sm font-semibold text-canvas transition-[filter] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45;
+
+  }
+  .field {
+    @apply min-h-10 w-full rounded-xl border border-line bg-canvas px-3 text-sm;
+
+  }
+  .link {
+    @apply text-violet underline underline-offset-2 hover:text-ink;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

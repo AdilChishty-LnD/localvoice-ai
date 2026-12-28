@@ -1,0 +1,11 @@
+{
+  "name": "LocalVoice AI",
+  "short_name": "LocalVoice",
+  "description": "Free text to speech that runs in your own browser.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#131217",
+  "theme_color": "#131217",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
